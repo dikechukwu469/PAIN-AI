@@ -140,8 +140,8 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(pain_text(reply))
     user_memories[user_id].append({"role": "assistant",
                         "content": response.choices[0].message.content})
-
-app = Application.builder().token(os.getenv("TELEGRAM_BOT_TOKEN")).build()
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+app = Application.builder().token("TOKEN").build()
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CommandHandler("help", help_command))
 app.add_handler(CommandHandler("clear", clear_command))
