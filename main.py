@@ -1,6 +1,9 @@
+// ...existing code...
 import os
 import sqlite3
+import threading
 
+from flask import Flask, jsonify
 from telegram import Update
 from telegram.ext import (
     Application,
@@ -11,8 +14,10 @@ from telegram.ext import (
 )
 from openai import OpenAI
 
+PORT = int(os.environ.get("PORT", "10000"))
+DB_PATH = os.environ.get("PAIN_DB_PATH", "/tmp/pain_ai.db")
 
-db = sqlite3.connect("pain_ai.db", check_same_thread=False)
+db = sqlite3.connect(DB_PATH, check_same_thread=False)
 cursor = db.cursor()
 
 cursor.execute(
@@ -111,6 +116,16 @@ client = OpenAI(
     base_url="https://integrate.api.nvidia.com/v1",
     api_key=nvidia_api_key,
 )
+
+web_app = Flask(__name__)
+
+@web_app.route("/")
+def index():
+    return jsonify({"status": "ok", "service": "pain-ai"}), 200
+
+@web_app.route("/health")
+def health():
+    return jsonify({"status": "ok"}), 200
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -211,5 +226,17 @@ app.add_handler(CommandHandler("clear", clear_command))
 app.add_handler(CommandHandler("addpremium", addpremium))
 app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
 
-print("Bot started")
-app.run_polling()
+
+def run_flask():
+    web_app.run(host="0.0.0.0", port=PORT, debug=False, use_reloader=False)
+
+
+def main():
+    flask_thread = threading.Thread(target=run_flask, daemon=True)
+    flask_thread.start()
+    print(f"Render service started on port {PORT}")
+    app.run_polling(drop_pending_updates=True)
+
+
+if __name__ == "__main__":
+    main()
