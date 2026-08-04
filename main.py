@@ -1,4 +1,3 @@
-import os
 import sqlite3
 db = sqlite3.connect("pain_ai.db", 
 check_same_thread=False)
@@ -63,9 +62,11 @@ pain_map = {
 
 user_memories = {}
 
+import os 
+
 client = OpenAI(
     base_url="https://integrate.api.nvidia.com/v1",
-    api_key=os.getenviron("NVIDIA_API_KEY")
+    api_key=os.getenv("NVIDIA_API_KEY")
 )
 
 messages = [
